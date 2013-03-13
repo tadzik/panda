@@ -11,11 +11,12 @@ use Panda::Resources;
 class Panda is Pies {
     has $.srcdir;
     has $.destdir;
+    has $.prefix;
     has $.statefile;
     has $.projectsfile;
     has $.resources;
 
-    method new(:$srcdir, :$destdir, :$statefile, :$projectsfile) {
+    method new(:$srcdir, :$destdir, :$prefix, :$statefile, :$projectsfile) {
         my $ecosystem = Panda::Ecosystem.new(
             :$statefile,
             :$projectsfile,
@@ -27,8 +28,9 @@ class Panda is Pies {
         my $installer = Panda::Installer.new(
             :$resources,
             :$destdir,
+            :$prefix
         );
-        self.bless(*, :$srcdir, :$destdir, :$statefile, :$projectsfile,
+        self.bless(*, :$srcdir, :$destdir, :$prefix, :$statefile, :$projectsfile,
                       :$ecosystem, :$fetcher, :$builder, :$tester,
                       :$installer);
     }

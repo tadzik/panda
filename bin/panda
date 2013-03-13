@@ -89,11 +89,17 @@ if %*ENV<PANDA_DEFAULT_OPTS> {
 my $panda;
 {
     my $pandadir;
+
     my $destdir = %*ENV<DESTDIR>;
-    $destdir = "{cwd}/$destdir" if defined($destdir) &&  $*OS ne 'MSWin32' && $destdir !~~ /^ '/' /;
-    for grep(*.defined, $destdir, %*CUSTOM_LIB<site home>) -> $prefix {
-        $destdir  = $prefix;
-        $pandadir = "$prefix/panda";
+    my $prefix = %*ENV<PREFIX>;
+
+    $destdir = "{cwd}/$destdir" if defined($destdir) && $*OS ne 'MSWin32' && $destdir !~~ /^ '/' /;
+    $prefix = get_prefix() if defined($prefix) && $*OS ne 'MSWin32' && $prefix !~~ /^ '/' /;
+
+    for grep(*.defined, $destdir, $prefix, %*CUSTOM_LIB<site home>) -> $dest, $pref {
+        $destdir = $dest;
+        $prefix  = $pref;
+        $pandadir = "$destdir$prefix/panda";
         try mkpath $pandadir unless $pandadir.IO ~~ :d;
         last if $pandadir.path.w
     }
@@ -104,9 +110,27 @@ my $panda;
     $panda = Panda.new(
         srcdir       => "$pandadir/src",
         destdir      =>  $destdir,
+        prefix       =>  $prefix,
         statefile    => "$pandadir/state",
         projectsfile => "$pandadir/projects.json"
     );
+}
+
+#From UFO source, credits to masak.
+sub get_prefix() {
+    my @tried;
+    for <site home> -> $loc {
+        my $path = %*CUSTOM_LIB{$loc};
+        push @tried, $path;
+        mkpath($path);
+        next unless $path.path.d;
+        say 'WARNING: You need to re-install package whenver you ',
+            $loc eq 'site' ?? 'update to a new Rakudo version'
+                           !! 'recompile Rakudo';
+
+        return $path;
+    }
+    die "Could not find a writable installation location (tried @tried.join(' and'))";
 }
 
 # allow switches after positionals
