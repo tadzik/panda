@@ -10,6 +10,7 @@ class Panda::Installer does Pies::Installer {
 
     has $.resources;
     has $.destdir;
+    has $.prefix;
 
     method sort-lib-contents(@lib) {
         my @pirs = @lib.grep({ $_ ~~  /\.pir$/});
@@ -23,20 +24,20 @@ class Panda::Installer does Pies::Installer {
                 my @lib = find(dir => 'blib', type => 'file').list;
                 for @.sort-lib-contents(@lib) -> $i {
                     # .substr(5) to skip 'blib/'
-                    mkpath "$!destdir/{$i.dir.substr(5)}";
-                    $i.IO.copy("$!destdir/{$i.Str.substr(5)}");
+                    mkpath "$!destdir$!prefix/{$i.dir.substr(5)}";
+                    $i.IO.copy("$!destdir$!prefix/{$i.Str.substr(5)}");
                 }
             }
             if 'bin'.IO ~~ :d {
                 for find(dir => 'bin', type => 'file').list -> $bin {
-                    mkpath "$!destdir/{$bin.dir}";
-                    $bin.IO.copy("$!destdir/$bin");
-                    "$!destdir/$bin".IO.chmod(0o755) unless $*OS eq 'MSWin32';
+                    mkpath "$!destdir$!prefix/{$bin.dir}";
+                    $bin.IO.copy("$!destdir$!prefix/$bin");
+                    "$!destdir$!prefix/$bin".IO.chmod(0o755) unless $*OS eq 'MSWin32';
                 }
             }
             if 'doc'.IO ~~ :d {
                 for find(dir => 'doc', type => 'file').list -> $doc {
-                    my $path = "$!destdir/{$p.name.subst(':', '/', :g)}"
+                    my $path = "$!destdir$!prefix/{$p.name.subst(':', '/', :g)}"
                              ~ "/{$doc.dir}";
                     mkpath $path;
                     $doc.IO.copy("$path/{$doc.name}");
