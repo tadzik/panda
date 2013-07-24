@@ -14,5 +14,14 @@
       "name" : "JSON::Tiny",
       "description" : "A minimal JSON (de)serializer",
       "depends" : []
+   },
+   {
+      "source-type" : "local",
+      "source-url" : "_BASEDIR_/Shell__Command",
+      "version" : "*",
+      "name" : "Shell::Command",
+      "description" : "A minimal Shell Command Module",
+      "depends" : []
    }
+
 ]

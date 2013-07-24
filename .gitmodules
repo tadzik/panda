@@ -4,3 +4,6 @@
 [submodule "ext/File__Tools"]
 	path = ext/File__Tools
 	url = git://github.com/tadzik/perl6-File-Tools.git
+[submodule "ext/Shell__Command"]
+	path = ext/Shell__Command
+	url = https://github.com/teodozjan/perl6-Shell-Command
