@@ -6,4 +6,4 @@
 	url = git://github.com/tadzik/perl6-File-Tools.git
 [submodule "ext/Shell__Command"]
 	path = ext/Shell__Command
-	url = https://github.com/tadzik/perl6-Shell-Command
+	url = https://github.com/tadzik/Shell-Command
