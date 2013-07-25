@@ -1,9 +1,9 @@
 [
    {
       "source-type" : "local",
-      "source-url" : "_BASEDIR_/File__Tools",
+      "source-url" : "_BASEDIR_/File__Find",
       "version" : "*",
-      "name" : "File::Tools",
+      "name" : "File::Find",
       "description" : "Various modules for file operations",
       "depends" : []
    },

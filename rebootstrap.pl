@@ -1,6 +1,7 @@
 #!/usr/bin/env perl6
 use v6;
-use lib 'ext/File__Tools/lib';
+use lib 'ext/File__Find/lib';
+use lib 'ext/Shell__Command/lib/';
 use Shell::Command;
 
 # Find old state file
@@ -27,7 +28,7 @@ my @modules;
 given open($state-file) {
     for .lines() -> $line {
         my ($name, $state) = split /\s/, $line;
-        next if $name eq any(<File::Tools JSON::Tiny Shell::Command Test::Mock panda>);
+        next if $name eq any(<File::Find JSON::Tiny Shell::Command Test::Mock panda>);
         if $state eq 'installed' {
             @modules.push: $name;
         }
