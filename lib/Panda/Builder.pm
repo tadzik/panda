@@ -53,13 +53,12 @@ sub build-order(@module-files) {
 }
 
 method build($where) {
-    my $where_abs = $where.path.absolute.Str;
     indir $where, {
         if "Build.pm".IO.f {
             @*INC.push('.');
             require 'Build.pm';
             if ::('Build').isa(Panda::Builder) {
-                ::('Build').new.build($where_abs);
+                ::('Build').new.build($where);
             }
             @*INC.pop;
         }
