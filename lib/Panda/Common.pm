@@ -30,6 +30,12 @@ sub withp6lib(&what) is export {
 }
 
 sub compsuffix is export {
+    $*VM<name> eq 'moar'
+        ?? 'moarvm'
+        !! comptarget
+}
+
+sub comptarget is export {
     given $*VM<name> {
         when 'parrot' {
             return 'pir';
@@ -37,8 +43,11 @@ sub compsuffix is export {
         when 'jvm' {
             return 'jar';
         }
+        when 'moar' {
+            return 'mbc';
+        }
         default {
-            die($_ ~ ' is an unsuppored backend VM.');
+            die($_ ~ ' is an unsupported backend VM.');
         }
     }
 }
