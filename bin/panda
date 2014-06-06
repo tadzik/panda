@@ -48,6 +48,7 @@ my $panda;
 
 #= Install the specified modules
 multi MAIN ('install', *@modules, Bool :$notests, Bool :$nodeps) {
+    $panda.ecosystem.update;
     for @modules -> $x {
         try {
             $panda.resolve($x, :$notests, :$nodeps);
