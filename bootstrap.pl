@@ -8,6 +8,8 @@ use lib 'ext/File__Find/lib/';
 use lib 'ext/Shell__Command/lib/';
 use Shell::Command;
 
+%*ENV<PANDA_LL_EXCEPTION>:delete;
+
 say '==> Bootstrapping Panda';
 
 my $is_win = $*DISTRO.name eq 'mswin32';
