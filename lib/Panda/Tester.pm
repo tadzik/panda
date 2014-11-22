@@ -17,7 +17,9 @@ method test($where, :$prove-command = 'prove') {
 
         if $run-default && 't'.IO ~~ :d {
             withp6lib {
-                my $c = "$prove-command -e $*EXECUTABLE -r t/";
+                my $exec = %*ENV<PANDA_LL_EXCEPTION> 
+                            ?? "$*EXECUTABLE --ll-exception" !! $*EXECUTABLE;
+                my $c = "$prove-command -e '$exec' -r t/";
                 shell $c or fail "Tests failed";
             }
         }
