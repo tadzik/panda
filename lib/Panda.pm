@@ -68,6 +68,13 @@ class Panda {
             $.fetcher.fetch($proj, $tmpdir);
             my $mod = from-json slurp "$tmpdir/META.info";
             $mod<source-url>  = ~$tmpdir;
+
+            # set missing META.info fields with a best guess for S11 compliance
+            $mod<auth> //= $mod<authority>~':'~$mod<author> if $mod<authority> && $mod<author>;
+            $mod<auth> //= "github:$0" if $proj ~~ rx{[^|\/]github\.com\/ (.+?) \/};
+            $mod<authority> //= $mod<auth>.split(':').[0] if $mod<auth> ~~ ':';
+            $mod<author>    //= $mod<auth>.split(':').[1] if $mod<auth> ~~ ':';
+
             return Panda::Project.new(
                 name         => $mod<name>,
                 version      => $mod<version>,
