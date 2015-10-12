@@ -53,6 +53,12 @@ method install($from, $to? is copy, Panda::Project :$bone) {
                     $bin
                 } )
             }
+            if 'doc'.IO ~~ :d {
+                @files.append: find(dir => 'doc', type => 'file').list.grep( -> $doc {
+                    next if $doc.basename.substr(0, 1) eq '.';
+                    $doc
+                } )
+            }
             $to.install(:dist($bone), @files);
         }
         else {
@@ -72,6 +78,13 @@ method install($from, $to? is copy, Panda::Project :$bone) {
                     mkpath "$to/{$bin.dirname}";
                     copy($bin, "$to/$bin");
                     "$to/$bin".IO.chmod(0o755) unless $*DISTRO.is-win;
+                }
+            }
+            if 'doc'.IO ~~ :d {
+                for find(dir => 'doc', type => 'file').list -> $doc {
+                    next if $doc.basename.substr(0, 1) eq '.';
+                    mkpath "$to/{$doc.dirname}";
+                    copy($doc, "$to/$doc");
                 }
             }
         }
