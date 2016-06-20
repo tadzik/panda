@@ -130,12 +130,28 @@ class Panda::Ecosystem {
                 CATCH {
                     default {
                         note "curl failed: {$_.message}.";
-                        note "Falling back to the wget command.";
-                        run 'wget', '-nv', '--unlink', $url, '-O', $!projectsfile;
-                        die "Got an empty metadata file." unless $!projectsfile.IO.s;
-                        CATCH {
-                            default {
-                                die "wget failed as well: {$_.message}. Sorry, have to give up."
+                        if so qx/which wget/ {
+                            note "Falling back to the wget command.";
+                            my ($wget-version) = gather qx/wget --version/
+                                ~~ /^^ GNU \s Wget \s (<[\d.]>+) {
+                                    take Version.new($0)
+                            } /;
+                            if $wget-version and $wget-version > v1.12 {
+                                # Use --unlink for newer versions
+                                run 'wget', '-nv', '--unlink',
+                                   $url, '-O', $!projectsfile;
+                            }
+                            else {
+                                run 'wget', '-nv',
+                                  $url, '-O', $!projectsfile;
+                            }
+                            die "Got an empty metadata file."
+                                 unless $!projectsfile.IO.s;
+                            CATCH {
+                                default {
+                                    die "wget failed as well: {$_.message}. "
+                                      ~ "Sorry, have to give up."
+                                }
                             }
                         }
                     }
