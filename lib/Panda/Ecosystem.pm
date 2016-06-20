@@ -3,6 +3,7 @@ class Panda::Ecosystem {
     use Panda::Common;
     use JSON::Fast;
     use Shell::Command;
+    use File::Which;
 
     has $.statefile;
     has @.extra-statefiles;
@@ -125,17 +126,36 @@ class Panda::Ecosystem {
             default {
                 note "Could not download module metadata: {$_.message}.";
                 note "Falling back to the curl command.";
+
+                die "curl not found" if not which "curl";
                 run 'curl', $url, '-#', '-o', $!projectsfile;
                 die "Got an empty metadata file." unless $!projectsfile.IO.s;
+
                 CATCH {
                     default {
                         note "curl failed: {$_.message}.";
+                        die "wget not found" if not which "wget";
+
                         note "Falling back to the wget command.";
-                        run 'wget', '-nv', '--unlink', $url, '-O', $!projectsfile;
-                        die "Got an empty metadata file." unless $!projectsfile.IO.s;
+                        my ($wget-version) = gather qx/wget --version/
+                                ~~ /^^ GNU \s Wget \s (<[\d.]>+) {
+                                    take Version.new($0)
+                            } /;
+                        if $wget-version and $wget-version > v1.12 {
+                            # Use --unlink for newer versions
+                            run 'wget', '-nv', '--unlink',
+                            $url, '-O', $!projectsfile;
+                        }
+                        else {
+                            run 'wget', '-nv',
+                                $url, '-O', $!projectsfile;
+                        }
+                        die "Got an empty metadata file."
+                            unless $!projectsfile.IO.s;
                         CATCH {
                             default {
-                                die "wget failed as well: {$_.message}. Sorry, have to give up."
+                                die "wget failed as well: {$_.message}. "
+                                  ~ "Sorry, have to give up."
                             }
                         }
                     }
@@ -143,6 +163,7 @@ class Panda::Ecosystem {
             }
         }
     }
+
 
     method add-project(Panda::Project $p) {
         @!projects.push: $p;
