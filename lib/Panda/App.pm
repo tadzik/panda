@@ -48,7 +48,7 @@ sub listprojects($panda, :$installed, :$verbose) is export {
                     if $installed;
     my @saved     = @projects.flatmap({ $es.project-get-saved-meta($_) || {} });
     my $max-name  = @projects».name».chars.max;
-    my $max-ver   = @projects».version».chars.max;
+    my $max-ver   = (@projects».version.grep(*.defined)».chars.max, 1).max;
     my $max-rev   = @saved.flatmap({ $_<source-revision> // '?'})».chars.max;
 
     for @projects -> $x {
